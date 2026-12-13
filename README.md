@@ -24,7 +24,7 @@ Open the app with Expo Go (SDK 58) by scanning the QR code, or press `w` for the
 - [x] Consistent theme (light and dark) and responsive layout
 - [x] Workout list with empty and loading states (FlatList grid, error with retry, pull-to-refresh, filter and sort chips, long press to delete)
 - [x] Workout details screen (`/workout/[id]`), About screen and not-found screen
-- [ ] Tabs (Workouts, Profile) and an add/edit modal
+- [x] Tabs (Workouts, Stats) with a Stack in each, and a New workout modal
 - [ ] Add, edit and delete a workout with form validation
 - [ ] Global state and local copy of the workouts on the device
 - [ ] Progress photo with the camera or gallery
