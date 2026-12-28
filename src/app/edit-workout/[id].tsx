@@ -11,10 +11,10 @@ export default function EditWorkoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack();
   const workout = useWorkout(id);
-  const status = useWorkoutsStore((state) => state.status);
+  const hydrated = useWorkoutsStore((state) => state.hydrated);
   const updateWorkout = useWorkoutsStore((state) => state.updateWorkout);
 
-  if (status === "idle" || status === "loading") return <Loading />;
+  if (!hydrated) return <Loading />;
 
   if (!workout) {
     return (
@@ -25,8 +25,8 @@ export default function EditWorkoutScreen() {
     );
   }
 
-  async function save(data: WorkoutData) {
-    await updateWorkout(id, data);
+  function save(data: WorkoutData) {
+    updateWorkout(id, data);
     goBack();
   }
 

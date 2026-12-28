@@ -31,7 +31,7 @@ import {
 type Props = {
   initialValues: WorkoutFormValues;
   submitLabel: string;
-  onSubmit: (data: WorkoutData) => Promise<void>;
+  onSubmit: (data: WorkoutData) => void | Promise<void>;
 };
 
 export function WorkoutForm({ initialValues, submitLabel, onSubmit }: Props) {

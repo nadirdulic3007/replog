@@ -1,6 +1,6 @@
 import type { Workout } from "@/types";
 
-export const workouts: Workout[] = [
+export const sampleWorkouts: Workout[] = [
   {
     id: "w6",
     title: "Push day",
@@ -25,7 +25,7 @@ export const workouts: Workout[] = [
       },
     ],
     notes: "Felt strong, added 5 kg on the bench.",
-    photo: require("@/assets/images/workouts/bench-press.jpg"),
+    photo: "sample:bench-press",
   },
   {
     id: "w5",
@@ -50,7 +50,7 @@ export const workouts: Workout[] = [
         ],
       },
     ],
-    photo: require("@/assets/images/workouts/squat.jpg"),
+    photo: "sample:squat",
   },
   {
     id: "w4",
@@ -76,7 +76,7 @@ export const workouts: Workout[] = [
       },
     ],
     notes: "Grip gave out on the last pull-up set.",
-    photo: require("@/assets/images/workouts/pull-ups.jpg"),
+    photo: "sample:pull-ups",
   },
   {
     id: "w3",
@@ -86,7 +86,7 @@ export const workouts: Workout[] = [
     durationMin: 35,
     exercises: [],
     notes: "5 km, easy pace.",
-    photo: require("@/assets/images/workouts/running.jpg"),
+    photo: "sample:running",
   },
   {
     id: "w2",
@@ -111,7 +111,7 @@ export const workouts: Workout[] = [
         ],
       },
     ],
-    photo: require("@/assets/images/workouts/dips.jpg"),
+    photo: "sample:dips",
   },
   {
     id: "w1",
@@ -135,6 +135,6 @@ export const workouts: Workout[] = [
         ],
       },
     ],
-    photo: require("@/assets/images/workouts/deadlift.jpg"),
+    photo: "sample:deadlift",
   },
 ];

@@ -1,56 +1,60 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
-import * as api from "@/data/api";
+import { sampleWorkouts } from "@/data/sample-workouts";
 import type { Workout } from "@/types";
 import type { WorkoutData } from "@/utils/workout-form";
 
 type WorkoutsState = {
   workouts: Workout[];
-  status: "idle" | "loading" | "error" | "ready";
-  load: () => Promise<void>;
-  refresh: () => Promise<void>;
-  addWorkout: (data: WorkoutData) => Promise<void>;
-  updateWorkout: (id: string, data: WorkoutData) => Promise<void>;
-  deleteWorkout: (id: string) => Promise<void>;
+  // False until the saved workouts are read from the device. Not saved.
+  hydrated: boolean;
+  addWorkout: (data: WorkoutData) => void;
+  updateWorkout: (id: string, data: WorkoutData) => void;
+  deleteWorkout: (id: string) => void;
 };
 
-export const useWorkoutsStore = create<WorkoutsState>()((set, get) => ({
-  workouts: [],
-  status: "idle",
+export const useWorkoutsStore = create<WorkoutsState>()(
+  persist(
+    (set) => ({
+      workouts: sampleWorkouts,
+      hydrated: false,
 
-  load: async () => {
-    if (get().status === "loading") return;
-    set({ status: "loading" });
-    try {
-      set({ workouts: await api.fetchWorkouts(), status: "ready" });
-    } catch {
-      set({ status: "error" });
-    }
-  },
+      addWorkout: (data) =>
+        set((state) => ({
+          workouts: [{ ...data, id: String(Date.now()) }, ...state.workouts],
+        })),
 
-  // Keeps the list on screen while it loads. The screen handles a failure.
-  refresh: async () => {
-    set({ workouts: await api.fetchWorkouts() });
-  },
+      updateWorkout: (id, data) =>
+        set((state) => ({
+          workouts: state.workouts.map((w) =>
+            w.id === id ? { ...w, ...data } : w,
+          ),
+        })),
 
-  addWorkout: async (data) => {
-    const workout = await api.saveWorkout(data);
-    set((state) => ({ workouts: [workout, ...state.workouts] }));
-  },
-
-  updateWorkout: async (id, data) => {
-    const updated = await api.updateWorkout(id, data);
-    set((state) => ({
-      workouts: state.workouts.map((w) => (w.id === id ? updated : w)),
-    }));
-  },
-
-  deleteWorkout: async (id) => {
-    await api.deleteWorkout(id);
-    set((state) => ({ workouts: state.workouts.filter((w) => w.id !== id) }));
-  },
-}));
+      deleteWorkout: (id) =>
+        set((state) => ({
+          workouts: state.workouts.filter((w) => w.id !== id),
+        })),
+    }),
+    {
+      name: "replog-workouts",
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({ workouts: state.workouts }),
+      version: 1,
+      onRehydrateStorage: () => () => {
+        useWorkoutsStore.setState({ hydrated: true });
+      },
+    },
+  ),
+);
 
 export function useWorkout(id: string): Workout | undefined {
   return useWorkoutsStore((state) => state.workouts.find((w) => w.id === id));
+}
+
+export async function resetWorkouts() {
+  await useWorkoutsStore.persist.clearStorage();
+  useWorkoutsStore.setState({ workouts: sampleWorkouts });
 }

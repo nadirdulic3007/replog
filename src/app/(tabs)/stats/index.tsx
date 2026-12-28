@@ -15,9 +15,9 @@ export default function StatsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const workouts = useWorkoutsStore((state) => state.workouts);
-  const status = useWorkoutsStore((state) => state.status);
+  const hydrated = useWorkoutsStore((state) => state.hydrated);
 
-  if (status === "idle" || status === "loading") return <Loading />;
+  if (!hydrated) return <Loading />;
 
   if (workouts.length === 0) {
     return (

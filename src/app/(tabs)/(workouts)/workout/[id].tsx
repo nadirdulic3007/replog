@@ -14,9 +14,9 @@ export default function WorkoutDetailsScreen() {
   const theme = useTheme();
   const goBack = useGoBack();
   const workout = useWorkout(id);
-  const status = useWorkoutsStore((state) => state.status);
+  const hydrated = useWorkoutsStore((state) => state.hydrated);
 
-  if (status === "idle" || status === "loading") return <Loading />;
+  if (!hydrated) return <Loading />;
 
   if (!workout) {
     return (

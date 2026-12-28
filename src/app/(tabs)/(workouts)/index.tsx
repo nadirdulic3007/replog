@@ -3,9 +3,7 @@ import { useState } from "react";
 import {
   Alert,
   FlatList,
-  Pressable,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -16,8 +14,7 @@ import { FilterChip } from "@/components/FilterChip";
 import { Loading } from "@/components/Loading";
 import { SummaryRow } from "@/components/SummaryRow";
 import { WorkoutCard } from "@/components/WorkoutCard";
-import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
+import { Spacing } from "@/constants/theme";
 import { useWorkoutsStore } from "@/store/workouts";
 import { WORKOUT_TYPES, type Workout, type WorkoutType } from "@/types";
 
@@ -36,30 +33,15 @@ function Separator() {
 
 export default function Index() {
   const router = useRouter();
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
   const workouts = useWorkoutsStore((state) => state.workouts);
-  const status = useWorkoutsStore((state) => state.status);
-  const load = useWorkoutsStore((state) => state.load);
-  const refreshStore = useWorkoutsStore((state) => state.refresh);
+  const hydrated = useWorkoutsStore((state) => state.hydrated);
   const deleteWorkout = useWorkoutsStore((state) => state.deleteWorkout);
 
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("newest");
-
-  async function refresh() {
-    setRefreshing(true);
-    try {
-      await refreshStore();
-    } catch {
-      Alert.alert("Could not refresh", "Pull down to try again.");
-    } finally {
-      setRefreshing(false);
-    }
-  }
 
   function confirmDelete(workout: Workout) {
     Alert.alert(
@@ -88,34 +70,11 @@ export default function Index() {
       : b.durationMin - a.durationMin,
   );
 
-  if (status === "idle" || status === "loading") return <Loading />;
-
-  if (status === "error") {
-    return (
-      <View style={styles.centre}>
-        <Text style={[styles.errorText, { color: theme.text }]}>
-          Could not load workouts
-        </Text>
-        <Pressable
-          onPress={load}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.button,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-            Try again
-          </Text>
-        </Pressable>
-      </View>
-    );
-  }
+  if (!hydrated) return <Loading />;
 
   const empty =
     workouts.length === 0
-      ? { title: "No workouts yet", message: "Your workouts will appear here." }
+      ? { title: "No workouts yet", message: "Tap Add to log your first one." }
       : { title: `No ${filter} workouts`, message: "Choose another type." };
 
   return (
@@ -167,8 +126,6 @@ export default function Index() {
         styles.content,
         { paddingBottom: Spacing.md + insets.bottom },
       ]}
-      refreshing={refreshing}
-      onRefresh={refresh}
     />
   );
 }
@@ -185,28 +142,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.sm,
-  },
-  centre: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: Spacing.md,
-    padding: Spacing.lg,
-  },
-  errorText: {
-    fontSize: FontSize.body,
-    fontWeight: "600",
-  },
-  button: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-  },
-  buttonText: {
-    fontSize: FontSize.body,
-    fontWeight: "600",
-  },
-  pressed: {
-    opacity: 0.7,
   },
 });

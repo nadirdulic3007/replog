@@ -7,8 +7,8 @@ export default function NewWorkoutScreen() {
   const goBack = useGoBack();
   const addWorkout = useWorkoutsStore((state) => state.addWorkout);
 
-  async function save(data: WorkoutData) {
-    await addWorkout(data);
+  function save(data: WorkoutData) {
+    addWorkout(data);
     goBack();
   }
 

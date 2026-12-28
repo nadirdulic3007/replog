@@ -1,5 +1,3 @@
-import type { ImageSourcePropType } from "react-native";
-
 export const WORKOUT_TYPES = [
   "push",
   "pull",
@@ -28,5 +26,5 @@ export type Workout = {
   durationMin: number;
   exercises: Exercise[];
   notes?: string;
-  photo?: ImageSourcePropType;
+  photo?: string;
 };

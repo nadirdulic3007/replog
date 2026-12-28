@@ -12,6 +12,7 @@ import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { Workout } from "@/types";
 import { formatDate } from "@/utils/format";
+import { photoSource } from "@/utils/photos";
 
 type Props = {
   workout: Workout;
@@ -38,7 +39,7 @@ export function WorkoutDetails({ workout, onBack }: Props) {
       <View style={styles.content}>
         {workout.photo ? (
           <View style={styles.photoFrame}>
-            <Image source={workout.photo} style={styles.photo} />
+            <Image source={photoSource(workout.photo)} style={styles.photo} />
           </View>
         ) : null}
 
