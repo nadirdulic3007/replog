@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import {
@@ -17,9 +18,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ExerciseFields } from "@/components/ExerciseFields";
 import { FilterChip } from "@/components/FilterChip";
 import { FormField } from "@/components/FormField";
+import { PhotoField } from "@/components/PhotoField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { WORKOUT_TYPES } from "@/types";
+import { savePhoto } from "@/utils/photos";
 import {
   toWorkoutData,
   validateWorkout,
@@ -33,6 +36,11 @@ type Props = {
   submitLabel: string;
   onSubmit: (data: WorkoutData) => void | Promise<void>;
 };
+
+// Some devices cannot vibrate. The form also shows the result, so ignore that.
+function vibrate(type: Haptics.NotificationFeedbackType) {
+  Haptics.notificationAsync(type).catch(() => {});
+}
 
 export function WorkoutForm({ initialValues, submitLabel, onSubmit }: Props) {
   const theme = useTheme();
@@ -73,11 +81,20 @@ export function WorkoutForm({ initialValues, submitLabel, onSubmit }: Props) {
 
   async function save() {
     setSubmitted(true);
-    if (saving || Object.keys(allErrors).length > 0) return;
+    if (saving) return;
+    if (Object.keys(allErrors).length > 0) {
+      vibrate(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
 
     setSaving(true);
     try {
-      await onSubmit(toWorkoutData(values));
+      const data = toWorkoutData(values);
+      if (values.photo && values.photo !== initialValues.photo) {
+        data.photo = await savePhoto(values.photo);
+      }
+      await onSubmit(data);
+      vibrate(Haptics.NotificationFeedbackType.Success);
     } catch {
       Alert.alert("Could not save", "Your workout was not saved. Try again.");
     } finally {
@@ -182,6 +199,11 @@ export function WorkoutForm({ initialValues, submitLabel, onSubmit }: Props) {
             Add exercise
           </Text>
         </Pressable>
+
+        <PhotoField
+          photo={values.photo}
+          onChange={(photo) => set("photo", photo)}
+        />
 
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.text }]}>

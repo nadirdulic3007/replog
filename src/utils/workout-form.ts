@@ -13,6 +13,7 @@ export type WorkoutFormValues = {
   exercises: ExerciseFormValues[];
   hasNotes: boolean;
   notes: string;
+  photo: string | null;
 };
 
 export type ExerciseErrors = { name?: string; sets?: string };
@@ -47,6 +48,7 @@ export function emptyWorkoutForm(): WorkoutFormValues {
     exercises: [],
     hasNotes: false,
     notes: "",
+    photo: null,
   };
 }
 
@@ -138,6 +140,7 @@ export function toFormValues(workout: Workout): WorkoutFormValues {
     })),
     hasNotes: workout.notes !== undefined,
     notes: workout.notes ?? "",
+    photo: workout.photo ?? null,
   };
 }
 
@@ -157,5 +160,6 @@ export function toWorkoutData(values: WorkoutFormValues): WorkoutData {
     durationMin: parseNumber(values.durationMin),
     exercises,
     notes: values.hasNotes ? values.notes.trim() : undefined,
+    photo: values.photo ?? undefined,
   };
 }

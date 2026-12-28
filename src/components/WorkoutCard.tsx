@@ -57,6 +57,7 @@ export function WorkoutCard({ workout, style, onPress, onLongPress }: Props) {
           {workout.title}
         </Text>
         <Text style={[styles.details, { color: theme.muted }]}>
+          {workout.photo ? "" : `${workout.type} · `}
           {formatDate(workout.date)} · {workout.durationMin} min ·{" "}
           {workout.exercises.length} exercises
         </Text>
