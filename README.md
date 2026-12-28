@@ -26,7 +26,8 @@ Open the app with Expo Go (SDK 58) by scanning the QR code, or press `w` for the
 - [x] Workout details screen (`/workout/[id]`), About screen and not-found screen
 - [x] Tabs (Workouts, Stats) with a Stack in each, and a New workout modal
 - [x] Add, edit and delete a workout with form validation (one form for both, errors after the first Save)
-- [ ] Global state and local copy of the workouts on the device
+- [x] Global state: one Zustand store that every screen reads
+- [ ] Local copy of the workouts on the device
 - [ ] Progress photo with the camera or gallery
 - [ ] Sign-up, login and data in Supabase
 - [ ] Android APK with icon and splash screen
@@ -43,3 +44,15 @@ Open the app with Expo Go (SDK 58) by scanning the QR code, or press `w` for the
 | Notes | switch and text | default | not empty when the switch is on |
 
 The id is created by the app, and the date starts as today.
+
+## State
+
+| State | Used by | Where |
+|---|---|---|
+| `workouts` | list, details, edit form, stats, new workout | global (`src/store/workouts.ts`) |
+| `status` of loading | list, details, edit form, stats | global |
+| `filter`, `sort`, `refreshing` | list | local |
+| form `values`, `submitted`, `saving` | workout form | local |
+| totals, longest workout, filtered list, form errors | list, stats, form | not state, computed during render |
+
+Each selector returns one value. A selector that returns a new object, such as `(s) => ({ workouts: s.workouts, status: s.status })`, fails with "Maximum update depth exceeded", because the object is different on every call and Zustand thinks the state changed each time.
