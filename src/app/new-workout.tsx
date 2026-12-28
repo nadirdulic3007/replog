@@ -1,13 +1,14 @@
 import { WorkoutForm } from "@/components/WorkoutForm";
-import { saveWorkout } from "@/data/api";
 import { useGoBack } from "@/hooks/use-go-back";
+import { useWorkoutsStore } from "@/store/workouts";
 import { emptyWorkoutForm, type WorkoutData } from "@/utils/workout-form";
 
 export default function NewWorkoutScreen() {
   const goBack = useGoBack();
+  const addWorkout = useWorkoutsStore((state) => state.addWorkout);
 
   async function save(data: WorkoutData) {
-    await saveWorkout(data);
+    await addWorkout(data);
     goBack();
   }
 

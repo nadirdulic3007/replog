@@ -1,7 +1,6 @@
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Pressable,
@@ -14,14 +13,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/EmptyState";
 import { FilterChip } from "@/components/FilterChip";
+import { Loading } from "@/components/Loading";
 import { SummaryRow } from "@/components/SummaryRow";
 import { WorkoutCard } from "@/components/WorkoutCard";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { deleteWorkout, fetchWorkouts } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { useWorkoutsStore } from "@/store/workouts";
 import { WORKOUT_TYPES, type Workout, type WorkoutType } from "@/types";
 
-type Status = "loading" | "error" | "ready";
 type Filter = "all" | WorkoutType;
 type Sort = "newest" | "longest";
 
@@ -41,45 +40,20 @@ export default function Index() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [status, setStatus] = useState<Status>("loading");
-  const [attempt, setAttempt] = useState(0);
+  const workouts = useWorkoutsStore((state) => state.workouts);
+  const status = useWorkoutsStore((state) => state.status);
+  const load = useWorkoutsStore((state) => state.load);
+  const refreshStore = useWorkoutsStore((state) => state.refresh);
+  const deleteWorkout = useWorkoutsStore((state) => state.deleteWorkout);
+
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("newest");
 
-  // Runs again when a modal closes, so new and edited workouts show up.
-  useFocusEffect(
-    useCallback(() => {
-      let ignore = false;
-
-      fetchWorkouts()
-        .then((data) => {
-          if (!ignore) {
-            setWorkouts(data);
-            setStatus("ready");
-          }
-        })
-        .catch(() => {
-          if (!ignore) setStatus("error");
-        });
-
-      return () => {
-        ignore = true;
-      };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [attempt]),
-  );
-
-  function retry() {
-    setStatus("loading");
-    setAttempt((a) => a + 1);
-  }
-
   async function refresh() {
     setRefreshing(true);
     try {
-      setWorkouts(await fetchWorkouts());
+      await refreshStore();
     } catch {
       Alert.alert("Could not refresh", "Pull down to try again.");
     } finally {
@@ -96,10 +70,7 @@ export default function Index() {
         {
           text: "Delete",
           style: "destructive",
-          onPress: async () => {
-            await deleteWorkout(workout.id);
-            setWorkouts((list) => list.filter((w) => w.id !== workout.id));
-          },
+          onPress: () => deleteWorkout(workout.id),
         },
       ],
     );
@@ -117,13 +88,7 @@ export default function Index() {
       : b.durationMin - a.durationMin,
   );
 
-  if (status === "loading") {
-    return (
-      <View style={styles.centre}>
-        <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
-  }
+  if (status === "idle" || status === "loading") return <Loading />;
 
   if (status === "error") {
     return (
@@ -132,7 +97,7 @@ export default function Index() {
           Could not load workouts
         </Text>
         <Pressable
-          onPress={retry}
+          onPress={load}
           accessibilityRole="button"
           style={({ pressed }) => [
             styles.button,

@@ -15,9 +15,11 @@ Root Stack
 */
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 
 import { HeaderCancel } from "@/components/HeaderCancel";
 import { useHeaderOptions } from "@/hooks/use-header-options";
+import { useWorkoutsStore } from "@/store/workouts";
 
 export const unstable_settings = {
   initialRouteName: "(tabs)",
@@ -25,6 +27,11 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
+  const load = useWorkoutsStore((state) => state.load);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <>

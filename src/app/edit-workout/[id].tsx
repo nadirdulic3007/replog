@@ -1,15 +1,20 @@
 import { useLocalSearchParams } from "expo-router";
 
 import { EmptyState } from "@/components/EmptyState";
+import { Loading } from "@/components/Loading";
 import { WorkoutForm } from "@/components/WorkoutForm";
-import { getWorkout, updateWorkout } from "@/data/api";
 import { useGoBack } from "@/hooks/use-go-back";
+import { useWorkout, useWorkoutsStore } from "@/store/workouts";
 import { toFormValues, type WorkoutData } from "@/utils/workout-form";
 
 export default function EditWorkoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack();
-  const workout = getWorkout(id);
+  const workout = useWorkout(id);
+  const status = useWorkoutsStore((state) => state.status);
+  const updateWorkout = useWorkoutsStore((state) => state.updateWorkout);
+
+  if (status === "idle" || status === "loading") return <Loading />;
 
   if (!workout) {
     return (
