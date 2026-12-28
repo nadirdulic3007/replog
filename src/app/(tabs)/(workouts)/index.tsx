@@ -1,5 +1,5 @@
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -17,15 +17,15 @@ import { FilterChip } from "@/components/FilterChip";
 import { SummaryRow } from "@/components/SummaryRow";
 import { WorkoutCard } from "@/components/WorkoutCard";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { fetchWorkouts } from "@/data/api";
+import { deleteWorkout, fetchWorkouts } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
-import type { Workout, WorkoutType } from "@/types";
+import { WORKOUT_TYPES, type Workout, type WorkoutType } from "@/types";
 
 type Status = "loading" | "error" | "ready";
 type Filter = "all" | WorkoutType;
 type Sort = "newest" | "longest";
 
-const FILTERS: Filter[] = ["all", "push", "pull", "legs", "cardio", "full body"];
+const FILTERS: Filter[] = ["all", ...WORKOUT_TYPES];
 const SORTS: { value: Sort; label: string }[] = [
   { value: "newest", label: "Newest" },
   { value: "longest", label: "Longest" },
@@ -48,24 +48,28 @@ export default function Index() {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("newest");
 
-  useEffect(() => {
-    let ignore = false;
+  // Runs again when a modal closes, so new and edited workouts show up.
+  useFocusEffect(
+    useCallback(() => {
+      let ignore = false;
 
-    fetchWorkouts()
-      .then((data) => {
-        if (!ignore) {
-          setWorkouts(data);
-          setStatus("ready");
-        }
-      })
-      .catch(() => {
-        if (!ignore) setStatus("error");
-      });
+      fetchWorkouts()
+        .then((data) => {
+          if (!ignore) {
+            setWorkouts(data);
+            setStatus("ready");
+          }
+        })
+        .catch(() => {
+          if (!ignore) setStatus("error");
+        });
 
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
+      return () => {
+        ignore = true;
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [attempt]),
+  );
 
   function retry() {
     setStatus("loading");
@@ -92,8 +96,10 @@ export default function Index() {
         {
           text: "Delete",
           style: "destructive",
-          onPress: () =>
-            setWorkouts((list) => list.filter((w) => w.id !== workout.id)),
+          onPress: async () => {
+            await deleteWorkout(workout.id);
+            setWorkouts((list) => list.filter((w) => w.id !== workout.id));
+          },
         },
       ],
     );

@@ -9,12 +9,14 @@ Root Stack
 │   └── stats                  Stack (tab "Stats")
 │       └── index              /stats        totals and longest workout
 ├── new-workout                /new-workout  modal, covers the tabs
+├── edit-workout/[id]          /edit-workout/w6  modal, covers the tabs
 ├── about                      /about        covers the tabs
 └── +not-found                 covers the tabs
 */
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
+import { HeaderCancel } from "@/components/HeaderCancel";
 import { useHeaderOptions } from "@/hooks/use-header-options";
 
 export const unstable_settings = {
@@ -31,7 +33,19 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="new-workout"
-          options={{ title: "New workout", presentation: "modal" }}
+          options={{
+            title: "New workout",
+            presentation: "modal",
+            headerLeft: () => <HeaderCancel />,
+          }}
+        />
+        <Stack.Screen
+          name="edit-workout/[id]"
+          options={{
+            title: "Edit workout",
+            presentation: "modal",
+            headerLeft: () => <HeaderCancel />,
+          }}
         />
         <Stack.Screen name="about" options={{ title: "About RepLog" }} />
         <Stack.Screen name="+not-found" options={{ title: "Not found" }} />

@@ -27,7 +27,7 @@ export function SummaryRow({ workouts }: Props) {
   const boxes = [
     { value: String(workouts.length), label: "workouts" },
     { value: (totalMinutes / 60).toFixed(1), label: "hours" },
-    { value: String(totalKg), label: "kg lifted" },
+    { value: String(Math.round(totalKg)), label: "kg lifted" },
   ];
 
   return (

@@ -71,8 +71,8 @@ export function WorkoutDetails({ workout, onBack }: Props) {
             No exercises logged.
           </Text>
         ) : (
-          workout.exercises.map((exercise) => (
-            <View key={exercise.name} style={styles.exercise}>
+          workout.exercises.map((exercise, exerciseIndex) => (
+            <View key={exerciseIndex} style={styles.exercise}>
               <Text style={[styles.exerciseName, { color: theme.text }]}>
                 {exercise.name}
               </Text>
