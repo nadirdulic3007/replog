@@ -28,7 +28,7 @@ Open the app with Expo Go (SDK 58) by scanning the QR code, or press `w` for the
 - [x] Add, edit and delete a workout with form validation (one form for both, errors after the first Save)
 - [x] Global state: one Zustand store that every screen reads
 - [x] Data saved on the device (AsyncStorage), so workouts survive a restart
-- [ ] Progress photo with the camera or gallery
+- [x] Progress photo with the camera or gallery, and a vibration when a workout is saved or has errors
 - [ ] Sign-up, login and data in Supabase
 - [ ] Android APK with icon and splash screen
 
@@ -71,3 +71,11 @@ Not saved:
 - `hydrated` and `saving`: only true for the running app
 
 "Reset to sample workouts" on the About screen clears the saved data, to test the first start again.
+
+## Device feature
+
+In the workout form the user adds a progress photo, either chosen from the gallery or taken with the camera.
+
+- Choosing a photo opens the system picker, which needs no permission.
+- "Take photo" asks for the camera permission when it is tapped, never when the app starts. If the user refuses, the form explains it and the workout can still be saved. Once the system stops asking, the app offers to open the settings.
+- When the workout is saved, the photo is copied from the cache to the app's documents folder and its file name is saved with the workout. On the web a picked photo is gone after a reload.
