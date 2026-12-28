@@ -7,6 +7,7 @@ export const Colors = {
     border: "#DCE3EB",
     primary: "#C2410C",
     onPrimary: "#FFFFFF",
+    danger: "#B42318",
   },
   dark: {
     text: "#F2F4F7",
@@ -16,6 +17,7 @@ export const Colors = {
     border: "#2A3446",
     primary: "#FB923C",
     onPrimary: "#0B1220",
+    danger: "#F97066",
   },
 } as const;
 

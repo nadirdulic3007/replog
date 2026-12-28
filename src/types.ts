@@ -1,6 +1,14 @@
 import type { ImageSourcePropType } from "react-native";
 
-export type WorkoutType = "push" | "pull" | "legs" | "cardio" | "full body";
+export const WORKOUT_TYPES = [
+  "push",
+  "pull",
+  "legs",
+  "cardio",
+  "full body",
+] as const;
+
+export type WorkoutType = (typeof WORKOUT_TYPES)[number];
 
 export type WorkoutSet = {
   weightKg: number;
