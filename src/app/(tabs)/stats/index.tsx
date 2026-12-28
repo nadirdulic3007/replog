@@ -2,24 +2,37 @@ import { Link } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { EmptyState } from "@/components/EmptyState";
+import { Loading } from "@/components/Loading";
 import { SummaryRow } from "@/components/SummaryRow";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { workouts } from "@/data/workouts";
 import { useTheme } from "@/hooks/use-theme";
-import type { WorkoutType } from "@/types";
+import { useWorkoutsStore } from "@/store/workouts";
+import { WORKOUT_TYPES, type Workout } from "@/types";
 import { formatDate } from "@/utils/format";
-
-const TYPES: WorkoutType[] = ["push", "pull", "legs", "cardio", "full body"];
 
 export default function StatsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const workouts = useWorkoutsStore((state) => state.workouts);
+  const status = useWorkoutsStore((state) => state.status);
 
-  const longest = workouts.reduce<(typeof workouts)[number] | undefined>(
+  if (status === "idle" || status === "loading") return <Loading />;
+
+  if (workouts.length === 0) {
+    return (
+      <EmptyState
+        title="No stats yet"
+        message="Add a workout to see your totals."
+      />
+    );
+  }
+
+  const longest = workouts.reduce<Workout | undefined>(
     (best, w) => (!best || w.durationMin > best.durationMin ? w : best),
     undefined,
   );
-  const perType = TYPES.map((type) => ({
+  const perType = WORKOUT_TYPES.map((type) => ({
     type,
     count: workouts.filter((w) => w.type === type).length,
   })).filter((row) => row.count > 0);
