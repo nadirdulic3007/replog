@@ -25,8 +25,21 @@ Open the app with Expo Go (SDK 58) by scanning the QR code, or press `w` for the
 - [x] Workout list with empty and loading states (FlatList grid, error with retry, pull-to-refresh, filter and sort chips, long press to delete)
 - [x] Workout details screen (`/workout/[id]`), About screen and not-found screen
 - [x] Tabs (Workouts, Stats) with a Stack in each, and a New workout modal
-- [ ] Add, edit and delete a workout with form validation
+- [x] Add, edit and delete a workout with form validation (one form for both, errors after the first Save)
 - [ ] Global state and local copy of the workouts on the device
 - [ ] Progress photo with the camera or gallery
 - [ ] Sign-up, login and data in Supabase
 - [ ] Android APK with icon and splash screen
+
+## Workout form
+
+| Field | Input | Keyboard | Rule |
+|---|---|---|---|
+| Title | text | default, Next | not empty |
+| Type | choice (chips) | none | one of push, pull, legs, cardio, full body |
+| Date | text (`YYYY-MM-DD`) | numbers and punctuation, Next | a real date, not in the future |
+| Duration | number | decimal pad | more than 0, at most 600 minutes, `11,5` and `11.5` both work |
+| Exercises | text for the name, text for the sets | default, Next | a name, and sets written as `60x8 62,5x6` |
+| Notes | switch and text | default | not empty when the switch is on |
+
+The id is created by the app, and the date starts as today.
