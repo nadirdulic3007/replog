@@ -22,12 +22,12 @@ Open the app with Expo Go (SDK 58) by scanning the QR code, or press `w` for the
 
 - [x] First static screens from mock data (workout list with cards, workout details component)
 - [x] Consistent theme (light and dark) and responsive layout
-- [x] Workout list with empty and loading states (FlatList grid, error with retry, pull-to-refresh, filter and sort chips, long press to delete)
+- [x] Workout list with empty and loading states (FlatList grid, filter and sort chips, long press to delete)
 - [x] Workout details screen (`/workout/[id]`), About screen and not-found screen
 - [x] Tabs (Workouts, Stats) with a Stack in each, and a New workout modal
 - [x] Add, edit and delete a workout with form validation (one form for both, errors after the first Save)
 - [x] Global state: one Zustand store that every screen reads
-- [ ] Local copy of the workouts on the device
+- [x] Data saved on the device (AsyncStorage), so workouts survive a restart
 - [ ] Progress photo with the camera or gallery
 - [ ] Sign-up, login and data in Supabase
 - [ ] Android APK with icon and splash screen
@@ -50,9 +50,24 @@ The id is created by the app, and the date starts as today.
 | State | Used by | Where |
 |---|---|---|
 | `workouts` | list, details, edit form, stats, new workout | global (`src/store/workouts.ts`) |
-| `status` of loading | list, details, edit form, stats | global |
-| `filter`, `sort`, `refreshing` | list | local |
+| `hydrated` (saved data was read) | list, details, edit form, stats | global, not saved |
+| `filter`, `sort` | list | local |
 | form `values`, `submitted`, `saving` | workout form | local |
 | totals, longest workout, filtered list, form errors | list, stats, form | not state, computed during render |
 
-Each selector returns one value. A selector that returns a new object, such as `(s) => ({ workouts: s.workouts, status: s.status })`, fails with "Maximum update depth exceeded", because the object is different on every call and Zustand thinks the state changed each time.
+Each selector returns one value. A selector that returns a new object, such as `(s) => ({ workouts: s.workouts, hydrated: s.hydrated })`, fails with "Maximum update depth exceeded", because the object is different on every call and Zustand thinks the state changed each time.
+
+## Saved on the device
+
+Saved with the Zustand `persist` middleware in AsyncStorage, under the key `replog-workouts`:
+
+- `workouts`: everything the user created or changed. Sample photos are saved by name, because the number that `require()` returns can change in the next build.
+
+Not saved:
+
+- totals, longest workout and the filtered list: derived from `workouts`
+- `filter` and `sort`: only for one screen, a fresh start is fine
+- form values and errors: only for one screen
+- `hydrated` and `saving`: only true for the running app
+
+"Reset to sample workouts" on the About screen clears the saved data, to test the first start again.
